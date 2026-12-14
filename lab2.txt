@@ -44,8 +44,66 @@ terraform destroy
 
 
 
+
+
+
+
+
+
+
 prg 6:
 
+
+These steps assume Eclipse and Maven, since your package name (com.vvce.lab1.selenium_demo1) looks like a Maven project.
+
+1. Check the basics
+
+Java 11 or newer is installed (java -version in cmd).
+Google Chrome is installed.
+You don't need to download chromedriver separately. Selenium 4.6 and newer fetches it automatically.
+
+2. Create the Maven project
+
+Eclipse, File, New, Maven Project, tick Create a simple project, Next.
+Group Id: com.vvce.lab1
+Artifact Id: selenium_demo1
+Finish.
+
+3. Add the Selenium dependency
+
+Open pom.xml and add this inside the <project> tag, after the version line:
+
+xml
+<dependencies>
+    <dependency>
+        <groupId>org.seleniumhq.selenium</groupId>
+        <artifactId>selenium-java</artifactId>
+        <version>4.27.0</version>
+    </dependency>
+</dependencies>
+
+For the latest version, search "selenium-java" on mvnrepository.com and use the newest 4.x number. Save the file, then right-click the project, Maven, Update Project, and tick Force Update. Wait for the downloads to finish.
+
+4. Create the class
+
+Right-click src/main/java, New, Class.
+Package: com.vvce.lab1.selenium_demo1
+Name: IonCudos
+Paste the simplified code from earlier and put your real username and password in.
+
+5. Run it
+
+Right-click the file, Run As, Java Application. Chrome should open, go to the login page, type the credentials, click Sign In, and the console should print PASS or FAIL.
+
+Common errors
+
+Red underlines on org.openqa...: the dependency hasn't downloaded. Redo Maven, Update Project, Force Update.
+Error saying the Java version isn't supported: the project is using an old Java. Right-click the project, Properties, Java Compiler, and set it to 11 or higher.
+NoSuchElementException: the page hadn't loaded. Add Thread.sleep(2000); after driver.get(...).
+Chrome opens and closes instantly with a driver error: Selenium couldn't download the driver. Check your internet, or use a hotspot if the college network blocks it.
+Prints FAIL: the login failed or the title is different. Print driver.getTitle() to see what it actually is.
+
+Run it once tonight with your real login so you know it works before the test.
 
 
 package com.vvce.lab1.selenium_demo1;
@@ -72,3 +130,81 @@ public class IonCudos {
         driver.quit();
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+prg 7:
+
+1. Add the files in GitHub
+
+Add file, Create new file, name it test.py, with contents print("vvce mysore112"). Commit.
+Create another file named Jenkinsfile (capital J, no extension) with this, then commit:
+
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Run Script') {
+            steps { bat '"C:/Users/ashis/AppData/Local/Programs/Python/Python312/python.exe" test.py' }
+        }
+    }
+}
+
+Use the Python path from where python on the lab PC if it is different.
+
+2. Start the tunnel
+
+Open cmd and run npx localtunnel --port 8080. Copy the URL and leave the window open. (If it fails, use cloudflared-windows-amd64.exe tunnel --url http://localhost:8080.)
+
+3. Set the Jenkins URL
+
+Jenkins, Manage Jenkins, System, Jenkins URL: paste the tunnel URL (no /github-webhook/). Save.
+
+4. Create the GitHub webhook
+
+Repo, Settings, Webhooks, Add webhook:
+
+Payload URL: tunnel-url/github-webhook/ (keep the trailing slash)
+Content type: application/json
+Secret: blank
+Event: just the push event
+Click Add webhook. Check for a green tick under Recent Deliveries.
+
+5. Create the Jenkins job
+
+New Item, name it, select Pipeline, OK.
+Triggers: tick GitHub hook trigger for GITScm polling.
+Pipeline: Definition = Pipeline script from SCM, SCM = Git.
+Repository URL: https://github.com/ashishmjoshi/pipeline (no .git).
+Branch: */main.
+Script Path: Jenkinsfile.
+Save.
+
+6. Test
+
+Click Build Now once to confirm it passes. Then edit test.py in GitHub, add another print line, and commit. A build should start by itself. Open it and check Console Output for SUCCESS.
+
+If something breaks
+
+Unable to find Jenkinsfile: the Script Path or file name doesn't match exactly.
+'python' is not recognized: use the full Python path.
+Webhook shows a red cross: the tunnel is closed or the URL is wrong or old.
+
+
+
+
+
+
+
+
