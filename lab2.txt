@@ -29,4 +29,19 @@ resource "docker_container" "webserver" {
   }
 }
 
+$env:Path += ";C:\terraform_1.17.3_windows_amd64"
+terraform -version
+
 winget install Hashicorp.Terraform
+terraform -version
+
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply
+terraform destroy
+
+
+
+prg 6:
