@@ -358,6 +358,14 @@ The Jenkinsfile has the lab PC's path (C:\\Users\\VVCE\\...\\Python311\\python.e
 groovy
 bat '"C:/Users/ashis/AppData/Local/Programs/Python/Python312/python.exe" app.py'
 
+also change environment
+environment {
+    REGISTRY = "localhost:5000"
+    IMAGE_NAME = "abh-app"
+    PATH = "C:/Users/ashis/AppData/Local/Programs/DockerDesktop/resources/bin;${env.PATH}"
+}
+
+
 Commit the change. If you're doing this on the lab PC, the original path may already work, so leave it.
 
 4. Create the Jenkins job
