@@ -40,6 +40,10 @@ terraform fmt
 terraform validate
 terraform plan
 terraform apply
+
+plan apply
+state list
+show
 terraform destroy
 
 
