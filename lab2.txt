@@ -45,3 +45,30 @@ terraform destroy
 
 
 prg 6:
+
+
+
+package com.vvce.lab1.selenium_demo1;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class IonCudos {
+    public static void main(String[] args) throws Exception {
+        WebDriver driver = new ChromeDriver();
+
+        driver.get("https://vvce.ion-education.in/login");
+
+        driver.findElement(By.id("username")).sendKeys("969032959574");
+        driver.findElement(By.id("password")).sendKeys("11122005");
+        driver.findElement(By.xpath("//button[@type='submit']")).click();
+
+        Thread.sleep(3000);
+
+        String title = driver.getTitle();
+        System.out.println(title.equals("IONERP") ? "PASS" : "FAIL");
+
+        driver.quit();
+    }
+}
