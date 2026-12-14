@@ -335,3 +335,78 @@ POST returns 201 but the title test fails: the body must be set to raw, JSON, wi
 
 prg 10:
 
+Before you start: Docker Desktop and Jenkins (http://localhost:8080) must both be running.
+
+1. Fork the repo
+
+Open the lab page (sites.google.com/vvce.ac.in/devop), go to the 10th experiment, and open the source code link. It leads to the Jenkins-Docker-CI repo.
+Click Fork to copy it to your GitHub account.
+
+2. Start the local Docker registry
+
+Open cmd and run:
+
+docker run -d -p 5000:5000 --restart=always --name local-registry registry:2
+docker ps
+
+docker ps should show local-registry with 0.0.0.0:5000->5000/tcp. If it says the name is already in use, the registry is already running, so skip this step.
+
+3. Fix the Python path in your fork's Jenkinsfile
+
+The Jenkinsfile has the lab PC's path (C:\\Users\\VVCE\\...\\Python311\\python.exe). Replace it with your own path from where python. In your fork, open Jenkinsfile, click the pencil icon, and change the stage 2 line to:
+
+groovy
+bat '"C:/Users/ashis/AppData/Local/Programs/Python/Python312/python.exe" app.py'
+
+Commit the change. If you're doing this on the lab PC, the original path may already work, so leave it.
+
+4. Create the Jenkins job
+
+Jenkins, New Item, enter a name, select Pipeline, OK.
+Pipeline: Definition = Pipeline script from SCM, SCM = Git.
+Repository URL: your forked repo URL (no .git).
+Branch: */main.
+Script Path: Jenkinsfile.
+Save.
+
+5. Build
+
+Click Build Now, then open the build and its Console Output. All four stages should pass:
+
+Checkout Code
+Application Build & Test (prints anilkumar b h)
+Build & Tag Docker Image
+Push Image to Registry
+
+The log ends with Pipeline succeeded! and Finished: SUCCESS.
+
+6. Check the image is in the registry
+
+Open this in your browser:
+
+http://localhost:5000/v2/abh-app/tags/list
+
+You should see the build numbers as tags, e.g. {"name":"abh-app","tags":["1"]}. The image name is abh-app because of IMAGE_NAME in the Jenkinsfile. The Commands file says student-demo-app, so use whatever IMAGE_NAME is in your Jenkinsfile.
+
+7. Delete the local image and pull it back
+
+Use your own build number in place of 1:
+
+docker rmi localhost:5000/abh-app:1
+docker pull localhost:5000/abh-app:1
+
+Optional, to show it works:
+
+docker run --rm localhost:5000/abh-app:1
+
+It should print anilkumar b h.
+
+If something goes wrong
+
+'python' is not recognized in stage 2: the path in the Jenkinsfile is wrong, so use the output of where python. Use / or \\ in the path, never a single \.
+docker is not recognized in stage 3 or 4: Jenkins can't see Docker, so make sure Docker Desktop is running. If it still fails, restart the Jenkins service or the PC.
+Push fails with connection refused or localhost:5000: the registry container isn't running, so check docker ps and redo step 2.
+Unable to find Jenkinsfile: the file name or Script Path doesn't match exactly (capital J).
+Tags page shows nothing: the build hasn't reached stage 4, or you used the wrong image name in the URL.
+
+
