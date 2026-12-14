@@ -208,3 +208,130 @@ Webhook shows a red cross: the tunnel is closed or the URL is wrong or old.
 
 
 
+
+
+
+
+prg 8:
+
+Before you start: Docker Desktop must be running, and Postman desktop app installed.
+
+1. Pull the image
+
+docker pull anilkumarbh/abh-json:1.0
+docker images
+
+You should see anilkumarbh/abh-json with tag 1.0. Use the full name, or you get "pull access denied".
+
+2. Run the container
+
+docker rm -f devops-api
+docker run -d --name devops-api -p 4000:3000 anilkumarbh/abh-json:1.0
+docker ps
+Ignore "No such container" from the first command.
+docker ps should show 0.0.0.0:4000->3000/tcp.
+
+3. Check in the browser
+
+Open http://localhost:4000/posts. You should see one post with "id": 1.
+
+4. Set up Postman
+
+Open Postman. If it asks you to sign in, choose Continue with the lightweight API Client or skip.
+Click +, then Collection, rename it, then Add request.
+For each request below: choose the method, paste the URL, add the body if needed (Body, raw, JSON), paste the test in Scripts, Post-response, then click Send. Check Test Results for PASS.
+
+5. GET all posts
+
+GET http://localhost:4000/posts
+
+js
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+6. POST (create)
+
+POST http://localhost:4000/posts, body:
+
+json
+{
+  "title": "DevOps Lab Exam",
+  "body": "Testing POST via Docker",
+  "userId": 1
+}
+js
+pm.test("Status 201", () => pm.response.to.have.status(201));
+pm.test("Check Title", () => pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+Then reload http://localhost:4000/posts. You should see 2 posts. If the new id isn't 2, use that id in the steps below.
+
+7. GET one post
+
+GET http://localhost:4000/posts/2
+
+js
+pm.test("Status 200", () => pm.response.to.have.status(200));
+pm.test("Check Title", () => pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+8. PUT (update)
+
+PUT http://localhost:4000/posts/2, body (send all three fields):
+
+json
+{
+  "title": "Batch 2025 DevOps Lab Exam",
+  "body": "Updated via PUT",
+  "userId": 1
+}
+js
+pm.test("Status 200", () => pm.response.to.have.status(200));
+pm.test("Check Update", () => pm.expect(pm.response.json().title).to.eql("Batch 2025 DevOps Lab Exam"));
+
+The title in the test must match the body exactly.
+
+9. DELETE
+
+DELETE http://localhost:4000/posts/2 (no body)
+
+js
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+10. GET after delete (negative test)
+
+GET http://localhost:4000/posts/2
+
+js
+pm.test("Status 404", () => pm.response.to.have.status(404));
+
+Expected results
+
+Request	Status	Tests
+POST /posts	201	2 of 2
+GET /posts	200	1 of 1
+GET /posts/2	200	2 of 2
+PUT /posts/2	200	2 of 2
+DELETE /posts/2	200	1 of 1
+GET /posts/2 (after delete)	404	1 of 1
+
+Take a screenshot of the Test Results for each request. To show a failure, change the PUT test's title to Wrong Title and Send. It will show FAIL with expected and actual values.
+
+If something goes wrong
+
+Port already in use: run docker rm -f devops-api and run the container again.
+Connection refused in Postman: check docker ps to confirm the container is running and the mapping is 4000->3000.
+404 on GET or PUT: your post id isn't 2, so use the id returned by the POST.
+POST returns 201 but the title test fails: the body must be set to raw, JSON, with the Content-Type header on JSON.
+
+
+
+
+
+
+
+
+
+
+
+
+
+prg 10:
+
